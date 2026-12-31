@@ -31,3 +31,6 @@
 # GitHub's language bar should describe the game, not the studio template around it.
 .claude/** linguist-vendored
 studio-tests/** linguist-vendored
+# GitHub takes any prototype*.js path for the Prototype.js library, which hides the game's own code.
+prototypes/** -linguist-vendored
+prototypes/**/vendor/** linguist-vendored
