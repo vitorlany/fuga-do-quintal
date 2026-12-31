@@ -216,7 +216,7 @@ const Net = (() => {
   }
   function refresh() {
     N.note = words();
-    if (N.role === 'host' && open && N.online) N.link = `${location.origin}${location.pathname}?sala=${room}`;
+    if (N.role === 'host' && open && N.online) N.link = new URL(`${I18n.lang === 'pt' ? 'convite' : 'invite'}.html?sala=${room}`, location.href).href; // a page with the invitation's banner, which goes on to the room
     else if (N.role === 'host' && open && info) {
       if (addr >= info.addresses.length) addr = 0;
       N.link = `http://${info.addresses[addr] || 'localhost'}:${info.port}/?sala=${room}`;

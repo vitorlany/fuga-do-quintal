@@ -38,3 +38,13 @@
   tool: "Pillow: the paw of assets/icon.svg, square, for phones and older browsers"
   date: 2026-12-31
   ships: true
+- path: assets/convite.jpg
+  origin: code
+  tool: "Pillow: the picture of assets/social-preview.jpg with an invitation beside it, in Portuguese"
+  date: 2026-12-31
+  ships: true
+- path: assets/invite.jpg
+  origin: code
+  tool: "Pillow: the picture of assets/social-preview.jpg with an invitation beside it, in English"
+  date: 2026-12-31
+  ships: true
