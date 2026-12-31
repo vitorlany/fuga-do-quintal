@@ -231,7 +231,7 @@ const Net = (() => {
   const FAR = 'Deixe esta página aberta. Mande o link só a quem você conhece: os dois aparelhos se ligam direto, e cada um pode ver o endereço de internet do outro.';
   const BLOCKED = 'O firewall do Windows está bloqueando o Node.js: o telefone não vai abrir o link. Veja na janela do jogar.bat como liberar.';
   function build() {
-    const css = document.createElement('style');
+    const css = document.getElementById('netc-css') || document.createElement('style'); css.id = 'netc-css';
     css.textContent = `
 .netc{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(700px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;padding:24px 28px;border-radius:24px;border:4px solid #5a4f6e;background:#2b2438;color:#fff6df;font:17px/1.4 "Trebuchet MS",sans-serif;box-shadow:0 16px 48px rgba(20,14,30,.55);touch-action:manipulation}
 .netc[hidden]{display:none}.netc *{box-sizing:border-box}
@@ -255,9 +255,9 @@ const Net = (() => {
 @media(max-height:430px){.netc{padding:14px 20px}.netc h2{font-size:20px;margin-bottom:8px}.netc-link{font-size:19px;margin-bottom:8px!important}.netc-state,.netc-tip{margin-top:8px!important}.netc-tip{padding-top:8px;font-size:13px}.netc-row .netc-side>p:first-child{padding-right:40px}}`;
     document.head.append(css);
     card = document.createElement('div');
-    card.className = 'netc'; card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Jogar em rede');
-    card.innerHTML = `<h2>Chame um colega para correr</h2><button class="netc-x" type="button" aria-label="Fechar">${X}</button>
-<div class="netc-row"><canvas role="img" aria-label="QR code do link"></canvas><div class="netc-side"><p>${N.online ? 'Mande o link ou aponte a câmera do telefone:' : 'Na mesma rede Wi-Fi, aponte a câmera do telefone ou abra:'}</p><p class="netc-link"></p><button class="netc-copy" type="button">Copiar link</button><button class="netc-alt" type="button" hidden>Outro endereço</button><p class="netc-state" role="status"><span class="netc-dot"></span><span class="netc-say"></span></p></div></div>
+    card.className = 'netc'; card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', I18n.tr('Jogar em rede'));
+    card.innerHTML = `<h2>${I18n.tr('Chame um colega para correr')}</h2><button class="netc-x" type="button" aria-label="${I18n.tr('Fechar')}">${X}</button>
+<div class="netc-row"><canvas role="img" aria-label="${I18n.tr('QR code do link')}"></canvas><div class="netc-side"><p>${I18n.tr(N.online ? 'Mande o link ou aponte a câmera do telefone:' : 'Na mesma rede Wi-Fi, aponte a câmera do telefone ou abra:')}</p><p class="netc-link"></p><button class="netc-copy" type="button">${I18n.tr('Copiar link')}</button><button class="netc-alt" type="button" hidden>${I18n.tr('Outro endereço')}</button><p class="netc-state" role="status"><span class="netc-dot"></span><span class="netc-say"></span></p></div></div>
 <p class="netc-tip"></p>`;
     const q = s => card.querySelector(s);
     el = { x: q('.netc-x'), qr: q('canvas'), link: q('.netc-link'), copy: q('.netc-copy'), alt: q('.netc-alt'), dot: q('.netc-dot'), say: q('.netc-say'), tip: q('.netc-tip') };
@@ -270,7 +270,7 @@ const Net = (() => {
     document.body.append(card);
   }
   function copy() {
-    const done = ok => { el.copy.textContent = ok ? 'Link copiado' : 'Selecione o link e copie'; clearTimeout(el.t); el.t = setTimeout(() => { el.copy.textContent = 'Copiar link'; }, 2000); };
+    const done = ok => { el.copy.textContent = I18n.tr(ok ? 'Link copiado' : 'Selecione o link e copie'); clearTimeout(el.t); el.t = setTimeout(() => { el.copy.textContent = I18n.tr('Copiar link'); }, 2000); };
     const old = () => { // works on plain http, where the clipboard API is missing
       const a = document.createElement('textarea'), had = document.activeElement; let ok = false;
       a.value = N.link; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; card.append(a);
@@ -286,16 +286,17 @@ const Net = (() => {
     if (!card) build();
     card.hidden = false; drawn = ''; refresh(); if (!N.online) probe().catch(() => {}); // the address or the firewall may have changed
   }
+  I18n.onChange = () => { if (!card) return; const show = !card.hidden; panel(false); card.remove(); card = null; if (show) panel(true); }; // made again in the new language
   function draw() {
     if (!card || card.hidden) return;
-    const say = stop || !open ? N.note : N.on ? `Colega conectado${N.ping ? ` (${N.ping} ms)` : ''}` : N.note, dot = 'netc-dot' + (N.on ? ' ok' : stop || (!open && tries > 1) ? ' bad' : '');
+    const say = I18n.tr(stop || !open ? N.note : N.on ? `Colega conectado${N.ping ? ` (${N.ping} ms)` : ''}` : N.note), dot = 'netc-dot' + (N.on ? ' ok' : stop || (!open && tries > 1) ? ' bad' : '');
     if (el.say.textContent !== say) el.say.textContent = say;
     el.dot.className = dot;
-    const tip = N.online ? FAR : info && info.blocked ? BLOCKED : TIP; if (el.tip.textContent !== tip) { el.tip.textContent = tip; el.tip.classList.toggle('bad', tip === BLOCKED); }
+    const raw = N.online ? FAR : info && info.blocked ? BLOCKED : TIP, tip = I18n.tr(raw); if (el.tip.textContent !== tip) { el.tip.textContent = tip; el.tip.classList.toggle('bad', raw === BLOCKED); }
     const px = innerHeight < 430 ? 150 : 208, key = N.link + devicePixelRatio + px;
     if (key === drawn) return;
     drawn = key;
-    el.link.textContent = N.link || 'Criando a sala...'; el.copy.disabled = !N.link; el.alt.hidden = !(info && info.addresses.length > 1);
+    el.link.textContent = N.link || I18n.tr('Criando a sala...'); el.copy.disabled = !N.link; el.alt.hidden = !(info && info.addresses.length > 1);
     if (!N.link) { el.qr.width = el.qr.height = 0; return; }
     const m = netQr(N.link), n = m.length + 8, u = Math.max(1, Math.floor(px * devicePixelRatio / n)), c = el.qr.getContext('2d'); // whole pixels, 4 modules of margin
     el.qr.width = el.qr.height = n * u; el.qr.style.width = el.qr.style.height = n * u / devicePixelRatio + 'px';

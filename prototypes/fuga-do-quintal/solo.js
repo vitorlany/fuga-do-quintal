@@ -112,9 +112,9 @@ const Solo = (() => {
     const s = insets(), k = W / Math.max(1, innerWidth) / u; sa = { l: s.l * k, r: s.r * k, t: s.t * k, b: s.b * k };
     ctx.save(); ctx.scale(u, u); if (up) { turnScreen(); ctx.restore(); } return up;
   }
-  const wide = (s, z) => { ctx.font = `bold ${z}px ${FONT}`; return ctx.measureText(s).width; };
+  const wide = (s, z) => { ctx.font = `bold ${z}px ${FONT}`; return ctx.measureText(I18n.tr(s)).width; };
   function fit(s, x, y, z, c, max, align = 'center', line = 0) { const k = wide(s, z); text(s, x, y, k > max ? Math.max(12, z * max / k) : z, c, align, line); }
-  function lines(s, z, max) { const out = ['']; for (const p of String(s).split(' ')) { const t = out[out.length - 1], n = t ? t + ' ' + p : p; if (t && wide(n, z) > max) out.push(p); else out[out.length - 1] = n; } return out; }
+  function lines(s, z, max) { const out = ['']; for (const p of String(I18n.tr(s)).split(' ')) { const t = out[out.length - 1], n = t ? t + ' ' + p : p; if (t && wide(n, z) > max) out.push(p); else out[out.length - 1] = n; } return out; }
   function tag(s, x, y, z, c, max, bg) { // centred text on a dark panel, two lines when it must
     const l = lines(s, z, max - 24), k = Math.min(max, Math.max(...l.map(t => wide(t, z))) + 24), q = l.length * (z + 4) + 10;
     panel(x - k / 2, y - q / 2, k, q, bg, 10); l.forEach((t, i) => fit(t, x, y + (i - (l.length - 1) / 2) * (z + 4) + 1, z, c, max - 16)); return q;
@@ -141,8 +141,8 @@ const Solo = (() => {
     back: (x, y, c) => { stroke(c, 3); ctx.beginPath(); ctx.arc(x, y + 1, 8, -2.2, 2.4); ctx.stroke(); tri(x - 8, y - 6, 5, -1.9, c); },
     left: (x, y, c) => tri(x - 2, y, 14, -Math.PI / 2, c), right: (x, y, c) => tri(x + 2, y, 14, Math.PI / 2, c),
   };
-  function toggles(x, y) { // sound, and full screen where there is one; right edge at x
-    if (canFull()) { btn('full', x - 48, y, 48, 48, '', { icon: ICON.full }); x -= 56; } btn('mute', x - 48, y, 48, 48, '', { icon: ICON.mute });
+  function toggles(x, y) { // language, sound, and full screen where there is one; right edge at x
+    if (canFull()) { btn('full', x - 48, y, 48, 48, '', { icon: ICON.full }); x -= 56; } btn('mute', x - 48, y, 48, 48, '', { icon: ICON.mute }); btn('lang', x - 104, y, 48, 48, I18n.next);
   }
   function turnScreen() {
     ctx.fillStyle = INK; ctx.fillRect(0, 0, w, h); const x = w / 2, y = h * 0.38, t = calm() ? 1 : Math.min(1, Math.max(0, (now() / 1000 % 2.6 - 0.5) / 0.7)), k = t * t * (3 - 2 * t);
@@ -176,7 +176,7 @@ const Solo = (() => {
   function title(W, H, o = {}) {
     if (begin(W, H, 'title')) return; const cx = w / 2, bh = touch ? 56 : 48, by = h - sa.b - bh - 12, x0 = sa.l + 14, x1 = w - sa.r - 14;
     toggles(x1, sa.t + 10);
-    text('Fuga do quintal', cx, sa.t + 40, touch ? 44 : 60, CREAM, 'center', 13); tag('3 voltas. O perigo da rua é a sua arma.', cx, sa.t + (touch ? 82 : 92), 16, YEL, 420);
+    fit('Fuga do quintal', cx, sa.t + 40, touch ? 44 : 60, CREAM, (x1 - (canFull() ? 172 : 116) - cx) * 2, 'center', 13); tag('3 voltas. O perigo da rua é a sua arma.', cx, sa.t + (touch ? 82 : 92), 16, YEL, 420);
     if (o.guest) {
       const dots = '.'.repeat(calm() ? 3 : 1 + Math.floor(now() / 500) % 3), y = h - sa.b - 100; panel(cx - 230, y, 460, 88, undefined, 14, COL.p[1]);
       text('Você entrou pelo link', cx, y + 22, 20, '#fff'); fit(o.note || 'Esperando quem convidou' + dots, cx, y + 49, 16, YEL, 430); text('Deixe esta página aberta.', cx, y + 72, 14, SOFT); ctx.restore(); return;
@@ -307,7 +307,7 @@ const Solo = (() => {
     if (o.note) lines(o.note, 14, 310).slice(0, 2).forEach((s, i, a) => fit(s, cx, y + 63 + (i - (a.length - 1) / 2) * 17, 14, '#ffb3a6', 316)); else if (o.online) text('A corrida para nos dois aparelhos.', cx, y + 63, 14, SOFT);
     if (o.line) text(o.line, cx, y + ph - 12, 12, SOFT);
     btn('resume', x + 20, y + 84, 300, 56, 'Continuar' + key('P'), { c: '#1f6b3a', line: GREEN, z: 21 }); btn('swap', x + 20, y + 150, 300, 52, 'Trocar de raça' + key('Q'), { c: PURPLE });
-    btn('leave', x + 20, y + 218, canFull() ? 186 : 242, 48, 'Sair', { c: '#4a3f5f' }); toggles(x + 320, y + 218);
+    btn('leave', x + 20, y + 218, canFull() ? 130 : 186, 48, 'Sair', { c: '#4a3f5f' }); toggles(x + 320, y + 218);
     ctx.restore();
   }
   function results(W, H, o = {}) {

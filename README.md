@@ -14,8 +14,8 @@
   <img src="docs/media/race.gif" width="800" alt="Split-screen race: the French Bulldog charges into the Dachshund and sends a mailman flying, and the Dachshund answers by digging a hole in the road">
 </p>
 
-*Fuga do quintal* means "backyard escape". The game's text is in Brazilian Portuguese; this page
-gives the original label in brackets wherever you need it.
+*Fuga do quintal* means "backyard escape". The game is in English and Brazilian Portuguese, and
+starts in your browser's language. This page gives the Portuguese label in brackets.
 
 ## How it works
 
@@ -56,7 +56,8 @@ recharges sooner.
 | **Gamepad** | Triggers and left stick | <kbd>A</kbd> | <kbd>X</kbd> | <kbd>Y</kbd> |
 | **Phone** | Left thumb steers; the dog runs by itself | *Derrapar* | Paw button | *Pista* |
 
-<kbd>P</kbd> or <kbd>Esc</kbd> pauses and <kbd>M</kbd> mutes.
+<kbd>P</kbd> or <kbd>Esc</kbd> pauses, <kbd>M</kbd> mutes and <kbd>L</kbd> switches language. The **PT** / **EN**
+button in the main menu and the pause menu does the same.
 
 ### Three things that win races
 
@@ -115,7 +116,7 @@ node prototypes/fuga-do-quintal/server.js --abrir
 ```
 
 On Windows you can double-click `prototypes/fuga-do-quintal/jogar.bat` instead. The browser opens by
-itself, and *Convidar pelo link* then invites people on the same Wi-Fi.
+itself, and *Invite by link* then invites people on the same Wi-Fi.
 
 <details>
 <summary><b>The link does not open for my friend</b></summary>
@@ -132,7 +133,8 @@ itself, and *Convidar pelo link* then invites people on the same Wi-Fi.
 
 Plain JavaScript and [three.js](https://threejs.org), with [PeerJS](https://peerjs.com) for online
 rooms. The code is in [`prototypes/fuga-do-quintal`](prototypes/fuga-do-quintal), and every speed, timer
-and distance is a value in [`config.js`](prototypes/fuga-do-quintal/config.js).
+and distance is a value in [`config.js`](prototypes/fuga-do-quintal/config.js). Translations are in
+[`i18n.js`](prototypes/fuga-do-quintal/i18n.js).
 
 The game is a prototype and still changing. It was built with
 [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) by Donchitos; the

@@ -52,6 +52,7 @@ function pace(dt) {
 }
 function shadows(on) { if (renderer.shadowMap.enabled === on) return; renderer.shadowMap.enabled = on; world.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
 function text(s, x, y, size, c, align = 'center', edge = 0) {
+  s = I18n.tr(s); // the player's language, only here at the last moment
   ctx.font = `bold ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
   if (edge) { ctx.lineJoin = 'round'; ctx.lineWidth = edge; ctx.strokeStyle = COL.ink; ctx.strokeText(s, x, y); }
   ctx.fillStyle = c; ctx.fillText(s, x, y);
@@ -456,9 +457,9 @@ function drawHud(d) {
   else if (!p.on && d.warnT <= 0) { const y = H - 122; panel(cx - 92, y - 17, 184, 34, COL.pDark[r.i], 17); text(`Rival ${gap} m ${r.dist < d.dist ? 'atrás' : 'à frente'}`, cx, y + 1, 18, '#fff'); }
   // a hunter behind the camera, or a hazard on its way
   if (d.warnT > 0) { const y = H - 134, on = Math.floor(d.warnT * 8) % 2; panel(cx - 160, y - 25, 320, 50, on ? '#c4161c' : '#8f1015', 14, '#fff'); text(d.warn, cx, y + 1, 25, '#fff'); }
-  if (d.msgT > 0) { const k = d.msgT > 0 ? Math.min(1, d.msgT * 5) : 0; ctx.globalAlpha = k; text(d.msg, cx, 238, d.msg.length > 22 ? 32 : 40, d.msgC, 'center', 9); ctx.globalAlpha = 1; }
+  if (d.msgT > 0) { const k = d.msgT > 0 ? Math.min(1, d.msgT * 5) : 0; ctx.globalAlpha = k; text(d.msg, cx, 238, I18n.tr(d.msg).length > 22 ? 32 : 40, d.msgC, 'center', 9); ctx.globalAlpha = 1; }
   if (d.wrong > 0.7) { panel(cx - 150, 288, 300, 48, '#8f1015'); text(`Contramão! ${d.dev ? names(d.dev).back + ' volta' : ''}`, cx, 313, 23, '#fff'); }
-  else if (d.hint) { ctx.font = `bold 21px ${FONT}`; const w = ctx.measureText(d.hint).width + 36; panel(cx - w / 2, 158, w, 40); text(d.hint, cx, 179, 21, '#ffe27a'); }
+  else if (d.hint) { ctx.font = `bold 21px ${FONT}`; const w = ctx.measureText(I18n.tr(d.hint)).width + 36; panel(cx - w / 2, 158, w, 40); text(d.hint, cx, 179, 21, '#ffe27a'); }
   if (state.count > 0) text(state.count > 3 ? 'Preparar' : String(Math.ceil(state.count)), cx, 330, state.count > 3 ? 56 : 110, '#ffe27a', 'center', 14);
 }
 const mapDraw = () => { let a = 1e9, b = -1e9, c = 1e9, e = -1e9; for (let i = 0; i < Track.N; i++) { a = Math.min(a, Track.x[i]); b = Math.max(b, Track.x[i]); c = Math.min(c, Track.z[i]); e = Math.max(e, Track.z[i]); } const k = Math.min(168 / (b - a), 108 / (e - c)); return (x, z) => [640 + (x - (a + b) / 2) * k, 74 + (z - (c + e) / 2) * k]; }; let MAP = null;
@@ -565,7 +566,7 @@ const scenes = {
       if (mode !== 'split') { if (mine.pause || theirs.pause) { scene = 'play'; state.note = ''; } else if (Solo.actions.has('swap') || pressed('KeyQ')) again(); else if (Solo.actions.has('leave')) leave(); return; }
       if (pressed('KeyP') || pressed('Escape') || anyPad('start')) { scene = 'play'; state.note = ''; } else if (pressed('KeyQ') || anyPad('bb')) { slots.forEach(s => { if (s.st === 'ready') s.st = 'pick'; }); ready = 0; reset(); scene = 'select'; }
     },
-    draw() { drawRace(false); if (full()) { Solo.pause(W, H, { line: `${mode === 'net' ? `${Net.via} ${Net.ping} ms, ` : ''}${Math.round(fps)} quadros por segundo`, note: state.note || netNote(), online: mode === 'net' }); return; } panel(400, 250, 480, 210, 'rgba(43,36,56,0.95)', 20, '#ffe27a'); text('Pausa', 640, 298, 48, '#fff'); if (state.note) text(state.note, 640, 340, 20, '#ffb3a6'); text('P ou Start: continuar', 640, 376, 21, '#fff'); text('Q ou B: trocar de raça', 640, 405, 21, '#fff'); text('M: som', 640, 434, 21, '#fff'); },
+    draw() { drawRace(false); if (full()) { Solo.pause(W, H, { line: `${mode === 'net' ? `${Net.via} ${Net.ping} ms, ` : ''}${Math.round(fps)} quadros por segundo`, note: state.note || netNote(), online: mode === 'net' }); return; } panel(400, 250, 480, 210, 'rgba(43,36,56,0.95)', 20, '#ffe27a'); text('Pausa', 640, 298, 48, '#fff'); if (state.note) text(state.note, 640, 340, 20, '#ffb3a6'); text('P ou Start: continuar', 640, 376, 21, '#fff'); text('Q ou B: trocar de raça', 640, 405, 21, '#fff'); text(I18n.lang === 'pt' ? 'M: som      L: English' : 'M: som', 640, 434, 21, '#fff'); },
   },
   results: {
     update(dt) {
@@ -673,6 +674,7 @@ Net.onSnap = onSnap;
 // ---- Loop: fixed step, frame time clamped ---------------------------------------------------------------
 function step() {
   pollPads(); if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  if (pressed('KeyL') || Solo.actions.has('lang')) I18n.toggle();
   mine = readMe(); if (Solo.actions.has('mute')) setMuted(!muted);
   if (guest()) { if (snaps.length) guestStep(); else scenes.title.update(); } else { theirs = mode === 'net' ? readNet() : NONE; scenes[scene].update(STEP); share(); }
   hit.clear(); Solo.actions.clear();
