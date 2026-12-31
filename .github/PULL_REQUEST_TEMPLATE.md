@@ -1,27 +1,12 @@
-## Summary
+## What changes
 
-Brief description of what this PR does.
+## Why
 
-## Type of Change
+## How I tested it
 
-- [ ] New agent
-- [ ] New skill
-- [ ] New hook or rule
-- [ ] Bug fix
-- [ ] Documentation improvement
-- [ ] Other:
+- [ ] Alone, against the computer
+- [ ] Two on one screen
+- [ ] By link, on two devices
+- [ ] On a phone
 
-## Changes
-
--
--
--
-
-## Checklist
-
-- [ ] I've tested this in a Claude Code session
-- [ ] New agents include the Collaboration Protocol section
-- [ ] New skills use the subdirectory format (`.claude/skills/<name>/SKILL.md`)
-- [ ] Reference docs are updated (agent-roster, skills-reference, hooks-reference, rules-reference)
-- [ ] Hooks use `grep -E` (POSIX) and fail gracefully without jq/python
-- [ ] No hardcoded paths or platform-specific assumptions
+<!-- Tick what you ran. Add a screenshot or clip if the change is visible. -->

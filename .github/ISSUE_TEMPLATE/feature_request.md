@@ -1,40 +1,17 @@
 ---
-name: Feature Request
-about: Suggest a new agent, skill, hook, or improvement
-title: "[Feature] "
+name: Idea
+about: Suggest a dog, a map, a hazard or an improvement / Sugira uma ideia para o jogo
+title: "[Idea] "
 labels: enhancement
 assignees: ''
 ---
 
-## Summary
+<!-- Write in Portuguese or English. / Escreva em português ou inglês. -->
 
-A brief description of what you'd like added or changed.
+## Your idea / Sua ideia
 
-## Type
+## What would it make better or more fun? / O que ficaria melhor ou mais divertido?
 
-- [ ] New agent
-- [ ] New skill (slash command)
-- [ ] New hook
-- [ ] New rule
-- [ ] New template
-- [ ] Improvement to existing component
-- [ ] Other:
+## Anything else? / Algo mais?
 
-## Problem / Motivation
-
-What problem does this solve? What workflow does it improve?
-
-## Proposed Solution
-
-How do you think this should work? Include details like:
-- For agents: what domain, what tier, what tools
-- For skills: what the workflow looks like, what it outputs
-- For hooks: what event triggers it, what it validates
-
-## Alternatives Considered
-
-Any other approaches you've thought about.
-
-## Additional Context
-
-Examples, references, or screenshots that help explain the request.
+<!-- Sketches, screenshots, other games. / Desenhos, imagens, outros jogos. -->

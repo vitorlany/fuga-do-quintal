@@ -1,49 +1,32 @@
 ---
-name: Bug Report
-about: Something isn't working as expected
+name: Bug report
+about: Something in the game went wrong / Algo deu errado no jogo
 title: "[Bug] "
 labels: bug
 assignees: ''
 ---
 
-## Description
+<!-- Write in Portuguese or English. / Escreva em português ou inglês. -->
 
-A clear description of what the bug is.
+## What happened? / O que aconteceu?
 
-## Steps to Reproduce
+## How can we make it happen again? / Como repetir?
 
-1. Open Claude Code in a project using this template
-2. Run `/<skill>` or trigger `<agent>`
-3. ...
-4. See error
+1.
+2.
+3.
 
-## Expected Behavior
+## What did you expect? / O que você esperava?
 
-What you expected to happen.
+## Your game / Seu jogo
 
-## Actual Behavior
+- **Device / Aparelho**: (e.g. Windows PC, iPhone 15, Galaxy S23)
+- **Browser / Navegador**: (e.g. Chrome 143, Safari)
+- **Mode / Modo**: alone (sozinho), one screen (mesma tela) or by link (pelo link)
+- **Map / Mapa**:
+- **Dogs / Cachorros**:
+- **Controls / Controles**: keyboard (teclado), gamepad (controle) or touch (toque)
 
-What actually happened. Include any error messages or unexpected output.
+## Screenshot or video / Imagem ou vídeo
 
-## Environment
-
-- **OS**: (e.g., Windows 10, macOS 14, Ubuntu 24.04)
-- **Shell**: (e.g., Git Bash, zsh, bash)
-- **Claude Code version**: (run `claude --version`)
-- **Node.js version**: (run `node --version`)
-- **jq installed?**: Yes / No
-- **Python installed?**: Yes / No
-
-## Affected Component
-
-- [ ] Agent (which one?):
-- [ ] Skill (which one?):
-- [ ] Hook (which one?):
-- [ ] Rule (which one?):
-- [ ] Template
-- [ ] Documentation
-- [ ] Other:
-
-## Additional Context
-
-Any other context — screenshots, terminal output, or the session log if relevant.
+<!-- Leave invite links out. / Não inclua links de convite. -->
