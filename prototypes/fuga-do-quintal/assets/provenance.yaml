@@ -28,3 +28,13 @@
   tool: "Pillow: a crop of docs/media/podium.jpg, a screenshot of this game, with a title panel"
   date: 2026-12-31
   ships: true
+- path: assets/icon.svg
+  origin: code
+  tool: "the paw drawn by game.js, as an SVG"
+  date: 2026-12-31
+  ships: true
+- path: assets/icon-180.png
+  origin: code
+  tool: "Pillow: the paw of assets/icon.svg, square, for phones and older browsers"
+  date: 2026-12-31
+  ships: true

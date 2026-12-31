@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- PROTOTYPE - NOT FOR PRODUCTION. The paw of game.js on the first player's orange -->
+<rect width="64" height="64" rx="14" fill="#ff8a1f"/>
+<g fill="#2b2438"><ellipse cx="32.0" cy="43.0" rx="18.5" ry="14.8"/><ellipse cx="11.6" cy="28.2" rx="6.3" ry="8.9"/><ellipse cx="24.6" cy="15.2" rx="6.3" ry="8.9"/><ellipse cx="39.4" cy="15.2" rx="6.3" ry="8.9"/><ellipse cx="52.4" cy="28.2" rx="6.3" ry="8.9"/></g>
+</svg>

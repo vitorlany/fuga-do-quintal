@@ -8,7 +8,8 @@
 const I18n = (() => {
   const EN = {
     // Title
-    'Fuga do quintal': 'Backyard Escape', '3 voltas. O perigo da rua é a sua arma.': '3 laps. Street hazards are your weapon.',
+    'Fuga do quintal': 'Backyard Escape', 'Fuga do quintal: corrida de cachorros em 3D': 'Backyard Escape: 3D dog racing', // the second is the browser tab's
+    '3 voltas. O perigo da rua é a sua arma.': '3 laps. Street hazards are your weapon.',
     'Jogar sozinho': 'Play alone', '2 na mesma tela': '2 on one screen', 'Convidar pelo link': 'Invite by link',
     'Você entrou pelo link': 'You joined by link', 'Deixe esta página aberta.': 'Keep this page open.',
     'O cão corre sozinho. Polegar esquerdo vira, o direito derrapa e usa a habilidade.': 'The dog runs by itself. Left thumb steers, right thumb drifts and uses the ability.',
@@ -153,7 +154,7 @@ const I18n = (() => {
     let t = seen.get(s); if (t === undefined) { if (seen.size > 800) seen.clear(); seen.set(s, t = find(s)); } // race times keep changing, so this never grows without end
     return t;
   }
-  function page() { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'; document.title = tr('Fuga do quintal'); }
+  function page() { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'; document.title = tr('Fuga do quintal: corrida de cachorros em 3D'); }
   function set(l) {
     if (l === lang || !Object.hasOwn(NAMES, l)) return; lang = l; seen.clear(); page(); if (heard) heard();
     try { localStorage.setItem('idioma', lang); } catch (e) { /* private window */ }
