@@ -27,3 +27,7 @@
 # .gitattributes governs the INDEX. It does not retro-fix a working tree that
 # predates the rule -- run `git add --renormalize .` for that.
 .claude/**/*.md text eol=lf
+
+# GitHub's language bar should describe the game, not the studio template around it.
+.claude/** linguist-vendored
+studio-tests/** linguist-vendored
