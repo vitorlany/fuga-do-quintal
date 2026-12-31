@@ -1,0 +1,58 @@
+time	2026-12-30 20:52:14
+keep	lines	0	pinned	0
+briefword	3d	shown	evidence/play.png
+checklist	L1	noevidence	evidence/figures.png	Look: bairro de brinquedo em low poly, no sol de fim de tarde *(provisional)*. Formas arredondadas nos cães e angulosas nos perigos. Gramado verde, asfalto lilás-acinzentado e cercas creme; laranja para o jogador 1, azul para o 2 e vermelho só para perigo. Detalhe próprio: orelhas, língua e rabo reagem à velocidade. Toda figura é desenhada: sem emoji e sem círculos simples. *(guessed)*	low poly ao entardecer; cães redondos, perigos angulosos com vermelho
+checklist	L2	pass	evidence/play.png	References: nenhuma citada.	nenhuma referência citada, nada a cumprir
+checklist	L3	pass	evidence/play.png	View: 3D · Camera: atrás de cada cão, tela dividida esquerda/direita *(provisional)*	3D, câmera atrás de cada cão, divisão esquerda/direita
+checklist	F1	pass	evidence/escolha-da-raca.jpg	Tela dividida para 2, no teclado ou em controles, com o computador na vaga vazia *(provisional)*	duas vagas; o computador ocupa a vazia; teclado visto, controle físico não testado
+checklist	F2	pass	evidence/podio.jpg	Um circuito fechado pela vizinhança, com 3 voltas, posição, tempos e pódio	3 voltas, tempos por volta e pódio
+checklist	F3	pass	game.js:316	Corrida estilo kart: derrapagem fácil, trombadas leves e volta rápida à pista *(provisional)*	derrapagem com impulso, cerca que desliza e tecla de voltar
+checklist	F4	pass	game.js:244	Três perigos com comportamentos próprios: carteiro, gato e aspirador	gato atravessa, carteiro anda contra, aspirador puxa
+checklist	F5	pass	evidence/escolha-da-raca.jpg	Três raças: Border Collie (pastoreia), Beagle (uiva) e Dachshund (cava buraco) *(provisional)*	três raças com demonstração
+checklist	F6	pass	game.js:279	Habilidade que recarrega com o tempo e mais rápido ao passar raspando *(provisional)*	recarga com o tempo e por passar raspando
+checklist	F7	pass	game.js:192	Perigos que aumentam a cada volta e ajuda para quem está atrás *(provisional)*	mais perigos por volta; ajuda em velocidade e recarga
+checklist	S1	pass	evidence/podio.jpg	corrida de 3 voltas · in the slice	3 voltas
+checklist	S2	pass	evidence/play.png	multijogador local em tela dividida · in the slice	duas vistas
+checklist	S3	not_assessed	game.js:67	controle externo · in the slice *(guessed)*	código pronto, mas nenhum controle físico foi ligado aqui
+checklist	S4	pass	evidence/rasteira.jpg	raças com habilidade especial · in the slice	o Beagle uivou e o carteiro derrubou o rival
+checklist	M1	pass	evidence/escolha-da-raca.jpg	Cada pessoa aperta um botão para entrar e escolhe a raça, vendo a habilidade em ação.	entra com uma tecla e vê a habilidade
+checklist	M2	pass	game.js:355	Na largada, a primeira curva ensina a derrapar.	aviso na primeira curva
+checklist	M3	pass	game.js:248	Um gato cruza a pista, e passar raspando enche a habilidade.	gato na reta inicial, a 62 m da largada
+checklist	M4	pass	evidence/rasteira.jpg	O jogador a usa, e o gato vai parar na frente do rival, que tropeça.	perigo enviado derruba o rival
+checklist	M5	not_assessed	brief.md	*(guessed)*	é só a marca (guessed)
+checklist	C1	pass	config.js:63	A volta 1 tem poucos perigos, a 2 acrescenta aspiradores e a 3 enche a rua.	0, 4 e 6 aspiradores; total 7, 13 e 19
+checklist	C2	pass	config.js:46	Uma batida custa cerca de 2 segundos, nunca a corrida.	1,05 s no chão mais a retomada
+checklist	C3	pass	game.js:302	Quem está atrás corre um pouco mais e recarrega antes.	até 8% mais rápido e recarga 1,5 vez
+checklist	C4	not_assessed	brief.md	*(provisional)*	é só a marca (provisional)
+webgl	ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+browser	HeadlessChrome/159.0.0.0
+console	play	760	[.WebGL-0x100400623600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+scene	play	0	title
+scene	play	1	select
+scene	play	106	play
+digits	log	bold 25px "Trebuchet MS", "Segoe UI", Verdana, sans-serif	tabular	0
+digits	log	bold 58px "Trebuchet MS", "Segoe UI", Verdana, sans-serif	tabular	0
+digits	log	bold 23px "Trebuchet MS", "Segoe UI", Verdana, sans-serif	tabular	0
+digits	log	bold 22px "Trebuchet MS", "Segoe UI", Verdana, sans-serif	tabular	0
+digits	log	bold 18px "Trebuchet MS", "Segoe UI", Verdana, sans-serif	tabular	0
+digits	log	bold 110px "Trebuchet MS", "Segoe UI", Verdana, sans-serif	tabular	0
+measure	step-time	play	0.027	1.100	650
+lane	play	stop	10.8	842
+console	play	0	[.WebGL-0x100400623600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+console	play	0	[.WebGL-0x100400623600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+uncaught	play	0
+text	play	canvas	37,31,82,74	79.5	14.87	inside	2.
+text	play	canvas	104,30,197,47	31.5	14.87	inside	Volta 1/3
+text	play	canvas	105,62,171,78	31.5	11.47	inside	0:05.5
+text	play	canvas	171,636,261,650	27.0	14.87	inside	Pastorear
+text	play	canvas	460,635,469,649	27.0	9.18	inside	E
+text	play	canvas	246,590,394,604	25.5	9.19	inside	Rival 0 m à frente
+text	play	canvas	1093,32,1134,74	79.5	11.62	inside	1.
+text	play	canvas	1156,30,1249,47	31.5	14.87	inside	Volta 1/3
+text	play	canvas	1157,62,1223,78	31.5	11.47	inside	0:05.5
+text	play	canvas	811,636,861,650	27.0	14.87	inside	Uivar
+text	play	canvas	1062,635,1110,649	27.0	9.18	inside	Enter
+text	play	canvas	899,590,1022,604	25.5	5.94	inside	Rival 0 m atrás
+screen	play	drawn
+shot	play	prototypes/fuga-do-quintal/evidence/play.png
+responds	changed	344

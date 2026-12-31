@@ -1,0 +1,23 @@
+L1	pass	evidence/figures.png	low poly ao entardecer; cães redondos, perigos angulosos com vermelho
+L2	pass	evidence/play.png	nenhuma referência citada, nada a cumprir
+L3	pass	evidence/play.png	3D, câmera atrás de cada cão, divisão esquerda/direita
+F1	pass	evidence/escolha-da-raca.jpg	duas vagas; o computador ocupa a vazia; teclado visto; dois controles simulados funcionaram
+F2	pass	evidence/podio.jpg	3 voltas, tempos por volta e pódio
+F3	pass	game.js:316	derrapagem com impulso, cerca que desliza e tecla de voltar
+F4	pass	game.js:244	gato atravessa, carteiro anda contra, aspirador puxa
+F5	pass	evidence/escolha-da-raca.jpg	três raças com demonstração
+F6	pass	game.js:279	recarga com o tempo e por passar raspando
+F7	pass	game.js:192	mais perigos por volta; ajuda em velocidade e recarga
+S1	pass	evidence/podio.jpg	3 voltas
+S2	pass	evidence/play.png	duas vistas
+S3	not_assessed	game.js:67	funcionou com controles simulados; nenhum controle físico foi ligado
+S4	pass	evidence/rasteira.jpg	o Beagle uivou e o carteiro derrubou o rival
+M1	pass	evidence/escolha-da-raca.jpg	entra com uma tecla e vê a habilidade
+M2	pass	game.js:355	aviso na primeira curva
+M3	pass	game.js:248	gato na reta inicial, a 62 m da largada
+M4	pass	evidence/rasteira.jpg	perigo enviado derruba o rival
+M5	not_assessed	brief.md	é só a marca (guessed)
+C1	pass	config.js:57	0, 4 e 6 aspiradores; total 7, 13 e 19
+C2	pass	config.js:41	1,05 s no chão mais a retomada
+C3	pass	game.js:302	até 8% mais rápido e recarga 1,5 vez
+C4	not_assessed	brief.md	é só a marca (provisional)

@@ -1,0 +1,137 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/159.0.0.0"
+time: "2026-12-30 20:52:14"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Look: bairro de brinquedo em low poly, no sol de fim de tarde *(provisional)*. Formas arredondadas nos cães e angulosas nos perigos. Gramado verde, asfalto lilás-acinzentado e cercas creme; laranja para o jogador 1, azul para o 2 e vermelho só para perigo. Detalhe próprio: orelhas, língua e rabo reagem à velocidade. Toda figura é desenhada: sem emoji e sem círculos simples. *(guessed)*"
+  - id: L2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "References: nenhuma citada."
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 3D · Camera: atrás de cada cão, tela dividida esquerda/direita *(provisional)*"
+  - id: F1
+    result: pass
+    evidence: "evidence/escolha-da-raca.jpg"
+    item: "Tela dividida para 2, no teclado ou em controles, com o computador na vaga vazia *(provisional)*"
+  - id: F2
+    result: pass
+    evidence: "evidence/podio.jpg"
+    item: "Um circuito fechado pela vizinhança, com 3 voltas, posição, tempos e pódio"
+  - id: F3
+    result: pass
+    evidence: "game.js:316"
+    item: "Corrida estilo kart: derrapagem fácil, trombadas leves e volta rápida à pista *(provisional)*"
+  - id: F4
+    result: pass
+    evidence: "game.js:244"
+    item: "Três perigos com comportamentos próprios: carteiro, gato e aspirador"
+  - id: F5
+    result: pass
+    evidence: "evidence/escolha-da-raca.jpg"
+    item: "Três raças: Border Collie (pastoreia), Beagle (uiva) e Dachshund (cava buraco) *(provisional)*"
+  - id: F6
+    result: pass
+    evidence: "game.js:279"
+    item: "Habilidade que recarrega com o tempo e mais rápido ao passar raspando *(provisional)*"
+  - id: F7
+    result: pass
+    evidence: "game.js:192"
+    item: "Perigos que aumentam a cada volta e ajuda para quem está atrás *(provisional)*"
+  - id: S1
+    result: pass
+    evidence: "evidence/podio.jpg"
+    item: "corrida de 3 voltas · in the slice"
+  - id: S2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "multijogador local em tela dividida · in the slice"
+  - id: S3
+    result: not_run
+    mark: not assessed
+    why: "funcionou com controles simulados; nenhum controle físico foi ligado"
+    evidence: "game.js:67"
+    item: "controle externo · in the slice *(guessed)*"
+  - id: S4
+    result: pass
+    evidence: "evidence/rasteira.jpg"
+    item: "raças com habilidade especial · in the slice"
+  - id: M1
+    result: pass
+    evidence: "evidence/escolha-da-raca.jpg"
+    item: "Cada pessoa aperta um botão para entrar e escolhe a raça, vendo a habilidade em ação."
+  - id: M2
+    result: pass
+    evidence: "game.js:355"
+    item: "Na largada, a primeira curva ensina a derrapar."
+  - id: M3
+    result: pass
+    evidence: "game.js:248"
+    item: "Um gato cruza a pista, e passar raspando enche a habilidade."
+  - id: M4
+    result: pass
+    evidence: "evidence/rasteira.jpg"
+    item: "O jogador a usa, e o gato vai parar na frente do rival, que tropeça."
+  - id: M5
+    result: not_run
+    mark: not assessed
+    why: "é só a marca (guessed)"
+    evidence: "brief.md"
+    item: "*(guessed)*"
+  - id: C1
+    result: pass
+    evidence: "config.js:57"
+    item: "A volta 1 tem poucos perigos, a 2 acrescenta aspiradores e a 3 enche a rua."
+  - id: C2
+    result: pass
+    evidence: "config.js:41"
+    item: "Uma batida custa cerca de 2 segundos, nunca a corrida."
+  - id: C3
+    result: pass
+    evidence: "game.js:302"
+    item: "Quem está atrás corre um pouco mais e recarrega antes."
+  - id: C4
+    result: not_run
+    mark: not assessed
+    why: "é só a marca (provisional)"
+    evidence: "brief.md"
+    item: "*(provisional)*"
+measures:
+  - id: step-time
+    value: 1.100
+    unit: ms
+    by: browser
+    detail: "mean 0.027 ms, slowest 1.100 ms, 650 steps"

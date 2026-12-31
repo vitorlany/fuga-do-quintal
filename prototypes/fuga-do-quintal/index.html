@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Jogar um perigo no rival é divertido? A tela dividida é legível? 3 voltas têm a duração certa? -->
+<!-- Date: 2026-12-30 -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b2438">
+<title>Fuga do quintal</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2b2438; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; position: absolute; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="game"></canvas>
+<script src="vendor/three.js"></script>
+<script src="config.js"></script>
+<script src="world.js"></script>
+<script src="maps/bairro.js"></script>
+<script src="maps/praia.js"></script>
+<script src="maps/neve.js"></script>
+<script src="maps/noite.js"></script>
+<script src="maps/fazenda.js"></script>
+<script src="maps/parque.js"></script>
+<script src="dogs.js"></script>
+<script src="abilities.js"></script>
+<script src="net.js"></script>
+<script src="solo.js"></script>
+<script>/* TEMP stand-ins while net.js and solo.js are being written */
+if (typeof Net === 'undefined') window.Net = { role: null, ready: false, on: false, link: '', ping: 0, note: '', host() {}, leave() {}, join() {}, sendInput() {}, input: null, sendSnap() {}, onSnap: null, panel() {} };
+if (typeof Solo === 'undefined') window.Solo = { touch: false, portrait: false, size: () => ({ W: Math.round(720 * innerWidth / innerHeight), H: 720 }), read: () => ({}), actions: new Set(), title(W, H) { text('Fuga do quintal', W / 2, 104, 96, '#fff6df', 'center', 20); }, select() {}, hud() {}, pause() {}, results() {} };
+</script>
+<script src="game.js"></script>
+</body>
+</html>
