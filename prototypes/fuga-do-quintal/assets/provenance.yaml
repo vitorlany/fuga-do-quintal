@@ -23,3 +23,8 @@
   tool: "peerjs.min.js from the npm package, unchanged"
   date: 2026-12-31
   ships: true
+- path: assets/social-preview.jpg
+  origin: code
+  tool: "Pillow: a crop of docs/media/podium.jpg, a screenshot of this game, with a title panel"
+  date: 2026-12-31
+  ships: true
