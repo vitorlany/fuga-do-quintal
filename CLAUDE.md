@@ -52,9 +52,9 @@ Every task follows: **Question -> Options -> Decision -> Draft -> Approval**
   its orchestrating skill named; see `.claude/rules/agent-memory.md`)
 - Agents MUST show drafts or summaries before requesting approval
 - Multi-file changes require explicit approval for the full changeset
-- **Commit after every modification** (standing user instruction, 2026-12-30): once a
-  change is finished and checked, commit it without asking again. Commit only the
-  files that change touched, in Conventional Commits format. Push when the user asks
+- **Commit and push after every modification** (standing user instruction, 2026-12-30): once a
+  change is finished and checked, commit it and push to `origin` without asking again. Commit only the
+  files that change touched, in Conventional Commits format. Never force-push
 - A skipped or dismissed question is not an answer: act on nothing, re-ask in
   plain text and wait
 - Started outside this file's folder? Warn first: hooks, deny rules and the
