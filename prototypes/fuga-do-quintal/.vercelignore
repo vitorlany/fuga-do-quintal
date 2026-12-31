@@ -1,0 +1,5 @@
+# Only the browser game goes online. server.js is the LAN relay for jogar.bat; it cannot run on Vercel.
+/server.js
+/jogar.bat
+/brief.md
+/evidence
