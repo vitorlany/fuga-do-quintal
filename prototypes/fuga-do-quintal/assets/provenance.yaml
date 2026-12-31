@@ -48,3 +48,8 @@
   tool: "Pillow: the picture of assets/social-preview.jpg with an invitation beside it, in English"
   date: 2026-12-31
   ships: true
+- path: assets/banner.jpg
+  origin: code
+  tool: "a picture of the game itself: its eight breeds on the figures stage, with the title drawn by game.js"
+  date: 2026-12-31
+  ships: true
