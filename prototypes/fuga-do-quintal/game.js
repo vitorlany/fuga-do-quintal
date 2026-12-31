@@ -595,8 +595,8 @@ function finish() {
   const w = state.dogs[state.winner]; state.gained = `${PN_[w.i]} venceu com o ${INFO[w.breed].name}!`; state.over = 0; parts.forEach(p => { p.t = 0; }); scene = 'results'; events.push('results');
 }
 
-// ---- One player per screen: against the computer, or over the local network ------------------------------
-const canHost = () => Net.ready && /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // only the computer that opened the game invites
+// ---- One player per screen: against the computer, or by link ------------------------------
+const canHost = () => Net.ready && (Net.online || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)); // at home, only the computer that opened the game invites
 function enter(m) { // from the title to the choice of breed
   mode = m; me = 0; ready = 0; heard = null; theirs = NONE;
   slots = m === 'split' ? [{ dev: null, breed: 0, st: 'empty' }, { dev: null, breed: 1, st: 'empty' }] : [{ dev: 'me', breed: 0, st: 'pick' }, { dev: null, breed: 1, st: 'empty' }];

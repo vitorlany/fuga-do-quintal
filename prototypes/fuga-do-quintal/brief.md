@@ -10,6 +10,8 @@ After play: "Foque no design do 3D dos cachorros e dê mais opções de cachorro
 After play: "O usuário que entra pelo link e joga pelo celular está tendo bastante lag. Acredito eu que por estar usando TCP e não UDP. Faça a verificação, caso for isso ou não, corrija. Também na tela de mostrar as habilidades não ficou muito claro quando você está escolhendo o personagem. Melhore a interação com o usuário."
 After play: "Eu quero que você use subagentes para montar vários mapas diferentes e, no final, crie um seletor de mapas no menu principal."
 
+After play: "i want to deploy to share with my driends and play toguether"
+
 **Pitch:** Cachorros fugidos do quintal disputam 3 voltas pela vizinhança, e cada raça transforma carteiros, gatos e aspiradores em armadilhas para o rival.
 
 **Genre:** corrida + jogo de festa
@@ -53,6 +55,7 @@ A volta 1 tem poucos perigos, a 2 acrescenta aspiradores e a 3 enche a rua. Uma 
 - [x] Mais cinco raças: Husky (congela), Buldogue Francês (tromba), Poodle (encanta), Golden Retriever (rouba carga) e Dálmata (enlameia a tela) *(raças escolhidas por Claude: guessed)*
 - [x] Cães 3D redesenhados, cada raça com corpo, pelagem e corrida próprios
 - [x] Jogar pelo link na mesma rede, cada pessoa no seu aparelho
+- [x] Jogar pela internet com um link: duas pessoas, ligação direta entre os aparelhos (PeerJS)
 - [x] Jogar no telefone com toque
 - [x] Rede local por canal direto UDP, com o TCP de reserva
 - [x] Escolha de raça com retratos para tocar e a habilidade mostrada em três passos
@@ -77,7 +80,7 @@ A volta 1 tem poucos perigos, a 2 acrescenta aspiradores e a 3 enche a rua. Uma 
 ## Out of scope
 - copa com vários circuitos: grow it
 - melhorias e personalização dos cães: add it as a feature
-- corrida pela internet, fora da mesma rede: needs a server: not built yet
+- corrida pela internet em redes que bloqueiam a ligação direta: needs a relay server: not built yet
 - versão em Unity: o jogo fica na web *(you said)*
 
 ## Build order

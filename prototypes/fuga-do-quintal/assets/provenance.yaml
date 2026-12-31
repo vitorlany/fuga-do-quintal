@@ -16,3 +16,10 @@
   tool: "esbuild 0.28.2, one plain script for play from a file"
   date: 2026-12-30
   ships: true
+- path: vendor/peerjs.js
+  origin: licensed
+  source: {product: PeerJS, version: "1.5.5", url: https://peerjs.com}
+  licence: {id: MIT}
+  tool: "peerjs.min.js from the npm package, unchanged"
+  date: 2026-12-31
+  ships: true

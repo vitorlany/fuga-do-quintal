@@ -2,22 +2,22 @@
 // Question: Jogar um perigo no rival é divertido? A tela dividida é legível? 3 voltas têm a duração certa?
 // Date: 2026-12-30
 'use strict';
-// LAN play through server.js. The host's browser runs the race; the guest sends controls and receives snapshots.
+// Play by link: at home through server.js, or over the internet through online.js, which stands in for the WebSocket. The host's browser runs the race; the guest sends controls and receives snapshots.
 // Messages are text, first letter is the kind: h hello, s snapshot, a snapshot seen, i input, p/q ping, r set-up of the direct channel, - bye, ! from the server.
 // Two roads: the WebSocket (TCP, through server.js) always works, but one lost packet holds back all that follow. The direct
 // channel (WebRTC, UDP) lets a lost packet go and shows the next. The race takes the direct one whenever it is alive.
 const Net = (() => {
   const T = { // milliseconds, except where noted
-    ping: 1000, dead: 7000, open: 4000, tick: 250, retry: [200, 500, 1000, 2000, 3000], poll: 3000,
+    ping: 1000, dead: 7000, open: 4000, openOnline: 30000, tick: 250, retry: [200, 500, 1000, 2000, 3000], poll: 3000,
     flight: 3, snapEvery: 33, carry: 120,          // snapshots allowed on the way (plus the trip time); one-off events carried over
     silent: 700, redo: [5000, 10000, 20000, 60000],   // the direct channel: given up after this silence; tried again
     baseMax: 60, evKeep: 1000,                        // snapshots: a full one when nothing was confirmed for this many; age of a lost sound
     slowOn: 200, slowOff: 120, still: 2500,
   };
   const VERSION = 3, now = () => performance.now();
-  const N = { role: null, ready: false, on: false, link: '', ping: 0, via: 'TCP', note: '', input: null, onSnap: null, host, leave, join, sendInput, sendSnap, panel };
+  const N = { role: null, ready: false, online: false, on: false, link: '', ping: 0, via: 'TCP', note: '', input: null, onSnap: null, host, leave, join, sendInput, sendSnap, panel };
   let info = null, room = '', ws = null, open = false, stop = '', wait = '';   // stop: why it gave up; wait: why it keeps trying
-  let tries = 0, nextAt = 0, startAt = 0, rx = 0, pingAt = 0, pings = [], slow = false, snapAt = 0;
+  let warn = false, tries = 0, nextAt = 0, startAt = 0, rx = 0, pingAt = 0, pings = [], slow = false, snapAt = 0;
   let seq = 0, seen = 0, seenAt = 0, held = null, heldIn = null, timer = 0, worker = null, addr = 0, infoAt = 0;
 
   // ---- Snapshots: only what changed since the last one the guest confirmed --------------------------
@@ -43,7 +43,7 @@ const Net = (() => {
   const sig = o => { if (ws && open) ws.send('r' + JSON.stringify(o)); };
   function rtcNew(n) {
     rtcEnd(); if (typeof RTCPeerConnection === 'undefined') return null; rtcN = n; rtcAt = now();
-    const p = pc = new RTCPeerConnection(), c = dc = p.createDataChannel('corrida', { ordered: false, maxRetransmits: 0, negotiated: true, id: 1 });
+    const p = pc = new RTCPeerConnection(N.online ? { iceServers: Online.ICE } : undefined), c = dc = p.createDataChannel('corrida', { ordered: false, maxRetransmits: 0, negotiated: true, id: 1 });
     p.onicecandidate = e => { const k = e.candidate; if (k && k.candidate) sig({ n, c: k.candidate, m: k.sdpMid, l: k.sdpMLineIndex }); };
     c.onopen = () => { if (c === dc) c.send('p' + now().toFixed(1)); };
     c.onmessage = e => { if (c !== dc) return; dcRx = now(); rtcTries = 0; message(e.data, true); };
@@ -75,12 +75,13 @@ const Net = (() => {
     return t;
   }
   const tokens = {};
-  const clean = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  const clean = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  const far = code => typeof Online !== 'undefined' && Online.able() && code.length === Online.LEN; // a long code is a room on the internet
 
   // ---- Connection ----
   function connect() {
     drop(); startAt = now(); nextAt = 0;
-    let s; try { s = new WebSocket(`ws://${location.host}/ws`); } catch { return again(); }
+    let s; try { s = N.online ? Online.open(N.role, room, token(N.role), VERSION) : new WebSocket(`ws://${location.host}/ws`); } catch { return again(); }
     ws = s;
     s.onopen = () => { rx = now(); s.send('h' + JSON.stringify({ v: VERSION, role: N.role, room, token: tokens[N.role] || token(N.role) })); };
     s.onmessage = e => { rx = now(); message(e.data); tick(); };
@@ -92,12 +93,12 @@ const Net = (() => {
   }
   function again() {
     drop();
-    if (N.role && !stop) { nextAt = now() + (wait === 'room' || wait === 'slow' ? T.poll : T.retry[Math.min(tries++, T.retry.length - 1)]); clearTimeout(timer); timer = setTimeout(tick, nextAt - now() + 5); }
+    if (N.role && !stop) { nextAt = now() + (wait === 'room' || wait === 'slow' || wait === 'direct' ? T.poll : T.retry[Math.min(tries++, T.retry.length - 1)]); clearTimeout(timer); timer = setTimeout(tick, nextAt - now() + 5); }
     refresh();
   }
   function peer(on) {
     seen = seq; seenAt = now(); held = heldIn = null; N.input = null; sent.clear(); got.clear(); ev = []; evSeen = last = inQ = 0; rtcEnd(); rtcTries = 0; pings = []; pingAt = 0; slow = false; snapAt = 0;
-    N.on = on; if (!on) N.ping = 0; if (on && N.role === 'host') rtcStart();
+    N.on = on; warn = false; if (!on) N.ping = 0; if (on && N.role === 'host') rtcStart();
   }
   function message(d, fast) {
     if (typeof d !== 'string') return;
@@ -105,9 +106,10 @@ const Net = (() => {
     if (kind === '!') {
       if (fast) return;
       let m; try { m = JSON.parse(d.slice(1)); } catch { return; }
-      if (m.t === 'ok') { open = true; tries = 0; wait = ''; N.ready = true; room = m.room; if (N.role === 'host') { try { sessionStorage.setItem('fuga-sala', room); } catch {} probe(); } peer(m.peer); }
+      if (m.t === 'ok') { open = true; tries = 0; wait = ''; N.ready = true; room = m.room; if (N.role === 'host') { try { sessionStorage.setItem('fuga-sala', room); } catch {} if (!N.online) probe(); } peer(m.peer); }
       else if (m.t === 'peer') peer(m.on);
-      else if (m.t === 'no') { if (m.why === 'room' || m.why === 'slow') wait = m.why; else stop = m.why; }
+      else if (m.t === 'fail') warn = !N.on;
+      else if (m.t === 'no') { if (/^(room|slow|direct|signal)$/.test(m.why)) wait = m.why; else stop = m.why; }
       refresh();
     } else if (kind === 's') {
       const i = d.indexOf('|'), j = d.indexOf('|', i + 1), n = +d.slice(1, i), b = +d.slice(i + 1, j); if (!(n > last)) return; // older than what is on the screen
@@ -131,13 +133,14 @@ const Net = (() => {
     if (!N.role || stop) return;
     const t = now();
     if (!ws) { if (t >= nextAt) connect(); return; }
-    if (!open) { if (t - startAt > T.open) again(); return; }
+    if (!open) { if (t - startAt > (N.online ? T.openOnline : T.open)) again(); return; }
+    if (ws.beat) { ws.beat(); if (!ws || !open) return; }
     if (t - rx > T.dead) return again();
     const v = up() ? 'UDP' : 'TCP'; if (v !== N.via) { N.via = v; pings = []; }
     if (N.on && dc && dc.readyState === 'open') try { dc.send('p' + t.toFixed(1)); } catch {}
     if (N.on && N.role === 'host' && v === 'TCP' && t - rtcAt > T.redo[Math.min(rtcTries, T.redo.length - 1)]) { rtcTries++; rtcStart(); }
     if (N.on && t - pingAt >= T.ping) { pingAt = t; ws.send('p' + t.toFixed(1)); }
-    if (card && !card.hidden && t - infoAt > 5000) { infoAt = t; probe().catch(() => {}); }
+    if (card && !card.hidden && !N.online && t - infoAt > 5000) { infoAt = t; probe().catch(() => {}); }
     flush(); refresh();
   }
   function wake() { if (N.role && !stop && !document.hidden && (!ws || (open && now() - rx > 3000))) { tries = 0; connect(); } }
@@ -153,16 +156,17 @@ const Net = (() => {
   }
 
   // ---- What the game calls ----
-  /** Opens a room (only from the computer that runs the server). After a reload the same room opens again. */
+  /** Opens a room (at home, only from the computer that runs the server). After a reload the same room opens again. */
   function host() {
     if (N.role === 'host' && !stop) return;
     if (!N.ready) { N.note = 'Para jogar em rede, abra o jogo pelo jogar.bat.'; return; }
     if (info && !info.host) { N.note = 'Só o computador que abriu o jogo cria a sala. Peça o link a ele.'; return; }
     try { room = clean(sessionStorage.getItem('fuga-sala')); } catch { room = ''; }
+    if (N.online && !far(room)) room = Online.newCode();
     begin('host');
   }
   /** Joins a room as the guest. */
-  function join(code) { room = clean(code); begin('guest'); }
+  function join(code) { room = clean(code); if (far(room)) N.online = N.ready = true; begin('guest'); }
   /** Leaves on purpose: the seat, or the whole room, is freed at once. */
   function leave() {
     if (ws && open) try { ws.send('-'); } catch {}
@@ -199,14 +203,21 @@ const Net = (() => {
     if (!N.role) return N.note;
     const g = N.role === 'guest';
     if (stop) return { full: 'A sala já está cheia. Peça outro link ao seu colega.', replaced: 'O jogo foi aberto em outra aba. Continue por lá.', local: 'Só o computador que abriu o jogo cria a sala.', version: 'O jogo foi atualizado. Recarregue a página.', busy: 'Há salas demais abertas. Feche outras abas do jogo.' }[stop] || 'A conexão parou. Recarregue a página.';
+    if (N.online && !open) {
+      if (wait === 'direct') return 'As redes não deixaram ligar direto. Tente outra rede, como o mesmo Wi-Fi.';
+      if (wait === 'signal') return 'O serviço de salas não respondeu. Tentando de novo...';
+      if (!wait) return tries < 2 ? 'Conectando...' : 'Sem conexão. Tentando de novo... Confira a internet.';
+    }
     if (!open) return wait ? 'A sala ainda não abriu. Esperando seu colega...' : tries < 2 ? 'Conectando...' : g ? 'Sem conexão. Tentando de novo... Confira o Wi-Fi.' : 'O servidor parou. Abra o jogar.bat de novo.';
+    if (!N.on && warn) return 'Seu colega tentou entrar, mas as redes não deixaram. Tentem outra rede.';
     if (!N.on) return g ? 'O computador do seu colega caiu. Esperando voltar...' : 'Esperando seu colega abrir o link.';
     if (g && snapAt && now() - snapAt > T.still) return 'O jogo parou no computador do seu colega.';
     return slow ? 'A rede está lenta.' : '';
   }
   function refresh() {
     N.note = words();
-    if (N.role === 'host' && open && info) {
+    if (N.role === 'host' && open && N.online) N.link = `${location.origin}${location.pathname}?sala=${room}`;
+    else if (N.role === 'host' && open && info) {
       if (addr >= info.addresses.length) addr = 0;
       N.link = `http://${info.addresses[addr] || 'localhost'}:${info.port}/?sala=${room}`;
     }
@@ -217,6 +228,7 @@ const Net = (() => {
   let card = null, el = {}, drawn = '';
   const X = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2 14 14M14 2 2 14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
   const TIP = 'Não abriu no telefone? Libere o Node.js no firewall do Windows, em redes privadas e públicas.';
+  const FAR = 'Deixe esta página aberta. Mande o link só a quem você conhece: os dois aparelhos se ligam direto, e cada um pode ver o endereço de internet do outro.';
   const BLOCKED = 'O firewall do Windows está bloqueando o Node.js: o telefone não vai abrir o link. Veja na janela do jogar.bat como liberar.';
   function build() {
     const css = document.createElement('style');
@@ -245,7 +257,7 @@ const Net = (() => {
     card = document.createElement('div');
     card.className = 'netc'; card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Jogar em rede');
     card.innerHTML = `<h2>Chame um colega para correr</h2><button class="netc-x" type="button" aria-label="Fechar">${X}</button>
-<div class="netc-row"><canvas role="img" aria-label="QR code do link"></canvas><div class="netc-side"><p>Na mesma rede Wi-Fi, aponte a câmera do telefone ou abra:</p><p class="netc-link"></p><button class="netc-copy" type="button">Copiar link</button><button class="netc-alt" type="button" hidden>Outro endereço</button><p class="netc-state" role="status"><span class="netc-dot"></span><span class="netc-say"></span></p></div></div>
+<div class="netc-row"><canvas role="img" aria-label="QR code do link"></canvas><div class="netc-side"><p>${N.online ? 'Mande o link ou aponte a câmera do telefone:' : 'Na mesma rede Wi-Fi, aponte a câmera do telefone ou abra:'}</p><p class="netc-link"></p><button class="netc-copy" type="button">Copiar link</button><button class="netc-alt" type="button" hidden>Outro endereço</button><p class="netc-state" role="status"><span class="netc-dot"></span><span class="netc-say"></span></p></div></div>
 <p class="netc-tip"></p>`;
     const q = s => card.querySelector(s);
     el = { x: q('.netc-x'), qr: q('canvas'), link: q('.netc-link'), copy: q('.netc-copy'), alt: q('.netc-alt'), dot: q('.netc-dot'), say: q('.netc-say'), tip: q('.netc-tip') };
@@ -272,14 +284,14 @@ const Net = (() => {
     if (!show) { if (card && !card.hidden) { if (card.contains(document.activeElement)) document.activeElement.blur(); card.hidden = true; } return; }
     if (N.role !== 'host') return;
     if (!card) build();
-    card.hidden = false; drawn = ''; refresh(); probe().catch(() => {}); // the address or the firewall may have changed
+    card.hidden = false; drawn = ''; refresh(); if (!N.online) probe().catch(() => {}); // the address or the firewall may have changed
   }
   function draw() {
     if (!card || card.hidden) return;
     const say = stop || !open ? N.note : N.on ? `Colega conectado${N.ping ? ` (${N.ping} ms)` : ''}` : N.note, dot = 'netc-dot' + (N.on ? ' ok' : stop || (!open && tries > 1) ? ' bad' : '');
     if (el.say.textContent !== say) el.say.textContent = say;
     el.dot.className = dot;
-    const tip = info && info.blocked ? BLOCKED : TIP; if (el.tip.textContent !== tip) { el.tip.textContent = tip; el.tip.classList.toggle('bad', tip === BLOCKED); }
+    const tip = N.online ? FAR : info && info.blocked ? BLOCKED : TIP; if (el.tip.textContent !== tip) { el.tip.textContent = tip; el.tip.classList.toggle('bad', tip === BLOCKED); }
     const px = innerHeight < 430 ? 150 : 208, key = N.link + devicePixelRatio + px;
     if (key === drawn) return;
     drawn = key;
@@ -295,7 +307,10 @@ const Net = (() => {
   if (/^https?:$/.test(location.protocol)) {
     const code = clean(new URLSearchParams(location.search).get('sala'));
     if (code) join(code);
-    probe().catch(e => { if (e === 0 && N.role === 'guest' && !open) { leave(); } }); // served by something else: play offline
+    if (!N.online) probe().catch(e => { // served by something else, like the site on the internet: rooms go through online.js
+      if (e !== 0) return; if (N.role === 'guest' && !open) leave();
+      if (typeof Online !== 'undefined' && Online.able()) N.online = N.ready = true;
+    });
     addEventListener('visibilitychange', wake); addEventListener('pageshow', wake); addEventListener('online', wake);
   }
   return N;
