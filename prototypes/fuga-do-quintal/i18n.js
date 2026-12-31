@@ -72,7 +72,7 @@ const I18n = (() => {
 
     // Pause and results
     'Pausa': 'Paused', 'Continuar': 'Continue', 'Trocar de raça': 'Change breed', 'A corrida para nos dois aparelhos.': 'The race stops on both devices.', 'Controle desconectado': 'Gamepad disconnected',
-    'P ou Start: continuar': 'P or Start: continue', 'Q ou B: trocar de raça': 'Q or B: change breed', 'M: som': 'M: sound      L: português', 'Enter ou A: revanche      Q ou B: trocar de raça': 'Enter or A: rematch      Q or B: change breed',
+    'P ou Start: continuar': 'P or Start: continue', 'Q ou B: trocar de raça': 'Q or B: change breed', 'M: som      L: idioma': 'M: sound      L: language', 'Enter ou A: revanche      Q ou B: trocar de raça': 'Enter or A: rematch      Q or B: change breed',
     'Revanche': 'Rematch', 'não chegou': 'no finish', 'Tempo': 'Time', 'Melhor volta': 'Best lap', 'Rasteiras no rival': 'Takedowns', 'Habilidade usada': 'Ability used',
     'Trombadas': 'Crashes', 'Passou raspando': 'Near misses', 'Impulsos': 'Bursts', 'Computador': 'Computer', 'Laranja': 'Orange', 'Azul': 'Blue',
     'Você venceu!': 'You won!', 'O rival venceu!': 'The rival won!', 'O computador venceu!': 'The computer won!',
@@ -98,6 +98,7 @@ const I18n = (() => {
     'Deixe esta página aberta. Mande o link só a quem você conhece: os dois aparelhos se ligam direto, e cada um pode ver o endereço de internet do outro.': "Keep this page open. Only send the link to people you know: the two devices connect directly, and each can see the other's internet address.",
     'O firewall do Windows está bloqueando o Node.js: o telefone não vai abrir o link. Veja na janela do jogar.bat como liberar.': 'The Windows firewall is blocking Node.js, so the phone will not open the link. The jogar.bat window shows how to allow it.',
   };
+  const NAMES = { pt: 'Português', en: 'English' }; // in the order of the menu; Solo draws a flag for each
   const cap = s => s[0].toUpperCase() + s.slice(1), has = s => Object.hasOwn(EN, s);
   const low = s => (has(cap(s)) ? EN[cap(s)].toLowerCase() : s); // a text the game wrote in small letters
   const MAP = 'Bairro|Praia|Montanha nevada|Centro à noite|Fazenda|Parque de diversões', HAZ = 'Gato|Carteiro|Aspirador';
@@ -138,7 +139,7 @@ const I18n = (() => {
   // The player's choice, or else the browser's language
   let lang = '';
   try { lang = localStorage.getItem('idioma') || ''; } catch (e) { /* private window */ }
-  if (lang !== 'pt' && lang !== 'en') lang = /^pt/i.test(navigator.language || '') ? 'pt' : 'en';
+  if (!Object.hasOwn(NAMES, lang)) lang = /^pt/i.test(navigator.language || '') ? 'pt' : 'en';
 
   const seen = new Map(); let heard = null;
   function find(s) {
@@ -153,10 +154,10 @@ const I18n = (() => {
     return t;
   }
   function page() { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'; document.title = tr('Fuga do quintal'); }
-  function toggle() {
-    lang = lang === 'pt' ? 'en' : 'pt'; seen.clear(); page(); if (heard) heard();
+  function set(l) {
+    if (l === lang || !Object.hasOwn(NAMES, l)) return; lang = l; seen.clear(); page(); if (heard) heard();
     try { localStorage.setItem('idioma', lang); } catch (e) { /* private window */ }
   }
   page();
-  return { tr, toggle, get lang() { return lang; }, get next() { return lang === 'pt' ? 'EN' : 'PT'; }, set onChange(f) { heard = f; } };
+  return { tr, set, NAMES, next() { const l = Object.keys(NAMES); set(l[(l.indexOf(lang) + 1) % l.length]); }, get lang() { return lang; }, set onChange(f) { heard = f; } };
 })();

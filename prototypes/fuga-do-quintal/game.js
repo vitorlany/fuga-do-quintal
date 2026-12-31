@@ -566,7 +566,7 @@ const scenes = {
       if (mode !== 'split') { if (mine.pause || theirs.pause) { scene = 'play'; state.note = ''; } else if (Solo.actions.has('swap') || pressed('KeyQ')) again(); else if (Solo.actions.has('leave')) leave(); return; }
       if (pressed('KeyP') || pressed('Escape') || anyPad('start')) { scene = 'play'; state.note = ''; } else if (pressed('KeyQ') || anyPad('bb')) { slots.forEach(s => { if (s.st === 'ready') s.st = 'pick'; }); ready = 0; reset(); scene = 'select'; }
     },
-    draw() { drawRace(false); if (full()) { Solo.pause(W, H, { line: `${mode === 'net' ? `${Net.via} ${Net.ping} ms, ` : ''}${Math.round(fps)} quadros por segundo`, note: state.note || netNote(), online: mode === 'net' }); return; } panel(400, 250, 480, 210, 'rgba(43,36,56,0.95)', 20, '#ffe27a'); text('Pausa', 640, 298, 48, '#fff'); if (state.note) text(state.note, 640, 340, 20, '#ffb3a6'); text('P ou Start: continuar', 640, 376, 21, '#fff'); text('Q ou B: trocar de raça', 640, 405, 21, '#fff'); text(I18n.lang === 'pt' ? 'M: som      L: English' : 'M: som', 640, 434, 21, '#fff'); },
+    draw() { drawRace(false); if (full()) { Solo.pause(W, H, { line: `${mode === 'net' ? `${Net.via} ${Net.ping} ms, ` : ''}${Math.round(fps)} quadros por segundo`, note: state.note || netNote(), online: mode === 'net' }); return; } panel(400, 250, 480, 210, 'rgba(43,36,56,0.95)', 20, '#ffe27a'); text('Pausa', 640, 298, 48, '#fff'); if (state.note) text(state.note, 640, 340, 20, '#ffb3a6'); text('P ou Start: continuar', 640, 376, 21, '#fff'); text('Q ou B: trocar de raça', 640, 405, 21, '#fff'); text('M: som      L: idioma', 640, 434, 21, '#fff'); },
   },
   results: {
     update(dt) {
@@ -674,7 +674,7 @@ Net.onSnap = onSnap;
 // ---- Loop: fixed step, frame time clamped ---------------------------------------------------------------
 function step() {
   pollPads(); if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
-  if (pressed('KeyL') || Solo.actions.has('lang')) I18n.toggle();
+  if (pressed('KeyL')) I18n.next();
   mine = readMe(); if (Solo.actions.has('mute')) setMuted(!muted);
   if (guest()) { if (snaps.length) guestStep(); else scenes.title.update(); } else { theirs = mode === 'net' ? readNet() : NONE; scenes[scene].update(STEP); share(); }
   hit.clear(); Solo.actions.clear();

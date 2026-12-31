@@ -11,7 +11,7 @@ const Solo = (() => {
   const YEL = '#ffe27a', CREAM = '#fff6df', SOFT = '#e6dff2', PURPLE = '#5b3f8c', INK = '#2b2438', GREEN = '#a8f0a0';
   const RANGE = 54, DEAD = 0.1; // thumb travel to full steer (CSS px), and the still part in the middle
   let touch = coarse, cur = '', stamp = -1e9, u = 1, w = 853, h = 480, LW = 1280, LH = 720;
-  let sa = { l: 0, r: 0, t: 0, b: 0 }, mouse = null;
+  let sa = { l: 0, r: 0, t: 0, b: 0 }, mouse = null, langOpen = false, langAt = { x: 0, y: 0 };
   const regs = [], ptr = new Map(), edge = new Map(), actions = new Set();
   const now = () => performance.now(), calm = () => typeof CALM !== 'undefined' && CALM;
   const blink = f => (calm() ? 0.5 : (Math.sin(now() / 1000 * f) + 1) / 2);
@@ -40,10 +40,10 @@ const Solo = (() => {
     return best;
   }
   addEventListener('pointerdown', e => { if (e.pointerType === 'touch') touch = true; else if (!coarse) touch = false; }, true);
-  addEventListener('keydown', () => { if (!coarse) touch = false; });
+  addEventListener('keydown', () => { langOpen = false; if (!coarse) touch = false; });
   cv.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button) return;
-    const p = where(e), g = find(p); let job = g ? g.id : '';
+    const p = where(e), g = find(p); let job = g ? g.id : ''; if (!g) langOpen = false; // a tap outside closes the languages
     if (!job && cur === 'hud' && touch && live() && steerOn && p.x < w * 0.46 && p.y > sa.t + 78) job = 'steer';
     if (!job) return;
     if (g && g.ctl) edge.set(job, now()); // control buttons act as the finger lands
@@ -60,7 +60,7 @@ const Solo = (() => {
   cv.addEventListener('pointerup', e => {
     const q = ptr.get(e.pointerId); if (!q) return; ptr.delete(e.pointerId);
     if (q.ctl) return; const g = find(where(e)); if (!g || g.id !== q.job) return;
-    if (g.id === 'full') full(); else actions.add(g.id); // full screen is only allowed inside the tap itself
+    if (g.id === 'full') full(); else if (g.id === 'lang') langOpen = !langOpen; else if (g.lang) { I18n.set(g.lang); langOpen = false; } else actions.add(g.id); // full screen is only allowed inside the tap itself
   });
   const gone = e => ptr.delete(e.pointerId);
   cv.addEventListener('pointercancel', gone); cv.addEventListener('lostpointercapture', gone);
@@ -107,7 +107,7 @@ const Solo = (() => {
   // ---- Drawing helpers, in a layout space about 390 (phone) to 480 (computer) high ----------------------
   function begin(W, H, mode) { // true: the phone is upright, and that screen was drawn instead
     regs.length = 0; LW = W; LH = H; stamp = now(); const up = tall(), m = up ? 'turn' : mode;
-    if (m !== cur) { cur = m; release(); }
+    if (m !== cur) { cur = m; langOpen = false; release(); }
     u = up ? W / 390 : touch ? Math.max(0.95, Math.min(1.6, H / 390, W / 640)) : H / 480; w = W / u; h = H / u;
     const s = insets(), k = W / Math.max(1, innerWidth) / u; sa = { l: s.l * k, r: s.r * k, t: s.t * k, b: s.b * k };
     ctx.save(); ctx.scale(u, u); if (up) { turnScreen(); ctx.restore(); } return up;
@@ -119,7 +119,7 @@ const Solo = (() => {
     const l = lines(s, z, max - 24), k = Math.min(max, Math.max(...l.map(t => wide(t, z))) + 24), q = l.length * (z + 4) + 10;
     panel(x - k / 2, y - q / 2, k, q, bg, 10); l.forEach((t, i) => fit(t, x, y + (i - (l.length - 1) / 2) * (z + 4) + 1, z, c, max - 16)); return q;
   }
-  const over = g => mouse && !touch && mouse.x >= g.x && mouse.x <= g.x + g.w && mouse.y >= g.y && mouse.y <= g.y + g.h;
+  const over = g => (!langOpen || g.id.startsWith('lang')) && mouse && !touch && mouse.x >= g.x && mouse.x <= g.x + g.w && mouse.y >= g.y && mouse.y <= g.y + g.h;
   function btn(id, x, y, bw, bh, label, o = {}) {
     const g = { id, x, y, w: bw, h: bh }, on = held(id), hot = !o.off && over(g); if (!o.off) regs.push(g);
     ctx.save(); if (o.off) ctx.globalAlpha = 0.5;
@@ -139,10 +139,31 @@ const Solo = (() => {
     full: (x, y, c) => { const a = fsOn() ? 4 : 11, b = fsOn() ? 11 : 4; stroke(c, 2.5); ctx.beginPath(); for (const i of [-1, 1]) for (const j of [-1, 1]) { ctx.moveTo(x + i * a, y + j * b); ctx.lineTo(x + i * a, y + j * a); ctx.lineTo(x + i * b, y + j * a); } ctx.stroke(); },
     brake: (x, y, c) => { stroke(c, 3); ctx.beginPath(); ctx.moveTo(x - 8, y - 6); ctx.lineTo(x, y + 1); ctx.lineTo(x + 8, y - 6); ctx.moveTo(x - 9, y + 7); ctx.lineTo(x + 9, y + 7); ctx.stroke(); },
     back: (x, y, c) => { stroke(c, 3); ctx.beginPath(); ctx.arc(x, y + 1, 8, -2.2, 2.4); ctx.stroke(); tri(x - 8, y - 6, 5, -1.9, c); },
+    lang: (x, y, c) => { flag(I18n.lang, x - 9, y, 30, 21); tri(x + 18, y, 5, langOpen ? 0 : Math.PI, c); },
     left: (x, y, c) => tri(x - 2, y, 14, -Math.PI / 2, c), right: (x, y, c) => tri(x + 2, y, 14, Math.PI / 2, c),
   };
   function toggles(x, y) { // language, sound, and full screen where there is one; right edge at x
-    if (canFull()) { btn('full', x - 48, y, 48, 48, '', { icon: ICON.full }); x -= 56; } btn('mute', x - 48, y, 48, 48, '', { icon: ICON.mute }); btn('lang', x - 104, y, 48, 48, I18n.next);
+    if (canFull()) { btn('full', x - 48, y, 48, 48, '', { icon: ICON.full }); x -= 56; } btn('mute', x - 48, y, 48, 48, '', { icon: ICON.mute }); langAt = { x: x - 116, y }; btn('lang', langAt.x, y, 60, 48, '', { icon: ICON.lang });
+  }
+  function flag(l, x, y, fw, fh) { // centre x, y
+    const a = x - fw / 2, b = y - fh / 2, box = (c, X, Y, W, H) => { ctx.fillStyle = c; ctx.fillRect(X, Y, W, H); };
+    ctx.save(); ctx.beginPath(); ctx.roundRect(a, b, fw, fh, 3); ctx.clip();
+    if (l === 'pt') { // Brazil
+      box('#009739', a, b, fw, fh); ctx.beginPath(); ctx.moveTo(x, b + fh * 0.09); ctx.lineTo(a + fw * 0.92, y); ctx.lineTo(x, b + fh * 0.91); ctx.lineTo(a + fw * 0.08, y); ctx.closePath(); ctx.fillStyle = '#fedd00'; ctx.fill();
+      disc(x, y, fh * 0.25, '#012169'); ctx.beginPath(); ctx.arc(x, y, fh * 0.25, 0, 7); ctx.clip(); ctx.beginPath(); ctx.arc(x - fh * 0.08, y + fh * 0.52, fh * 0.53, 0, 7); ctx.lineWidth = fh * 0.07; ctx.strokeStyle = '#fff'; ctx.stroke();
+    } else { // United States, with fewer stripes and stars than the real one so it reads this small
+      for (let i = 0; i < 7; i++) box(i % 2 ? '#fff' : '#b22234', a, b + fh * i / 7, fw, fh / 7 + 0.5); box('#3c3b6e', a, b, fw * 0.45, fh * 4 / 7);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) disc(a + fw * (0.08 + i * 0.145), b + fh * (0.1 + j * 0.185), fh * 0.045, '#fff');
+    }
+    ctx.restore();
+  }
+  function langMenu() { // drawn last, over everything; while it is open only its own buttons take taps
+    if (!langOpen) return; const all = Object.keys(I18n.NAMES), mw = 164, rh = 48, mh = all.length * rh + 8, x = Math.min(langAt.x, w - sa.r - mw - 10), y = langAt.y + 54 + mh > h ? langAt.y - mh - 6 : langAt.y + 54;
+    regs.splice(0, regs.length, ...regs.filter(g => g.id === 'lang')); panel(x, y, mw, mh, INK, 14, SOFT);
+    all.forEach((l, i) => {
+      const g = { id: 'lang_' + l, lang: l, x: x + 4, y: y + 4 + i * rh, w: mw - 8, h: rh }, on = l === I18n.lang, cy = g.y + rh / 2; regs.push(g);
+      if (on || over(g) || held(g.id)) panel(g.x, g.y, g.w, g.h, on ? PURPLE : '#4a3f5f', 10); flag(l, g.x + 27, cy, 33, 23); text(I18n.NAMES[l], g.x + 54, cy + 1, 17, '#fff', 'left');
+    });
   }
   function turnScreen() {
     ctx.fillStyle = INK; ctx.fillRect(0, 0, w, h); const x = w / 2, y = h * 0.38, t = calm() ? 1 : Math.min(1, Math.max(0, (now() / 1000 % 2.6 - 0.5) / 0.7)), k = t * t * (3 - 2 * t);
@@ -176,20 +197,20 @@ const Solo = (() => {
   function title(W, H, o = {}) {
     if (begin(W, H, 'title')) return; const cx = w / 2, bh = touch ? 56 : 48, by = h - sa.b - bh - 12, x0 = sa.l + 14, x1 = w - sa.r - 14;
     toggles(x1, sa.t + 10);
-    fit('Fuga do quintal', cx, sa.t + 40, touch ? 44 : 60, CREAM, (x1 - (canFull() ? 172 : 116) - cx) * 2, 'center', 13); tag('3 voltas. O perigo da rua é a sua arma.', cx, sa.t + (touch ? 82 : 92), 16, YEL, 420);
+    fit('Fuga do quintal', cx, sa.t + 40, touch ? 44 : 60, CREAM, (x1 - (canFull() ? 184 : 128) - cx) * 2, 'center', 13); tag('3 voltas. O perigo da rua é a sua arma.', cx, sa.t + (touch ? 82 : 92), 16, YEL, 420);
     if (o.guest) {
       const dots = '.'.repeat(calm() ? 3 : 1 + Math.floor(now() / 500) % 3), y = h - sa.b - 100; panel(cx - 230, y, 460, 88, undefined, 14, COL.p[1]);
-      text('Você entrou pelo link', cx, y + 22, 20, '#fff'); fit(o.note || 'Esperando quem convidou' + dots, cx, y + 49, 16, YEL, 430); text('Deixe esta página aberta.', cx, y + 72, 14, SOFT); ctx.restore(); return;
+      text('Você entrou pelo link', cx, y + 22, 20, '#fff'); fit(o.note || 'Esperando quem convidou' + dots, cx, y + 49, 16, YEL, 430); text('Deixe esta página aberta.', cx, y + 72, 14, SOFT); langMenu(); ctx.restore(); return;
     }
     const list = [['solo', 'Jogar sozinho']]; if (!coarse) list.push(['split', '2 na mesma tela']); if (o.canHost) list.push(['host', 'Convidar pelo link']); // a phone has no two keyboards
     const gap = 12, bw = Math.min(250, (x1 - x0 - gap * (list.length - 1)) / list.length); let x = cx - (bw * list.length + gap * (list.length - 1)) / 2;
     for (const [id, s] of list) { btn(id, x, by, bw, bh, s, { c: id === 'solo' ? '#a34a00' : PURPLE, line: id === 'solo' ? COL.p[0] : undefined, z: 19 }); x += bw + gap; }
     maps(o.map, x0, x1, (touch ? by - 44 : by - 104) - 88, 84);
-    if (touch) { tag(o.note || 'O cão corre sozinho. Polegar esquerdo vira, o direito derrapa e usa a habilidade.', cx, by - 24, 14, '#fff', x1 - x0); ctx.restore(); return; }
+    if (touch) { tag(o.note || 'O cão corre sozinho. Polegar esquerdo vira, o direito derrapa e usa a habilidade.', cx, by - 24, 14, '#fff', x1 - x0); langMenu(); ctx.restore(); return; }
     const y = by - 96, c = [cx - 380, cx - 235, cx - 60, cx + 125, cx + 245]; panel(cx - 396, y, 792, 88);
     [['', 'Correr e virar', 'Derrapar', 'Habilidade', 'Voltar à pista'], ['Teclado esquerdo', 'W A S D', 'Espaço', 'E', 'R'], ['Teclado direito', 'Setas', 'Shift direito ou ponto', 'Enter', 'Backspace'], ['Controle', 'Gatilhos e analógico', 'A', 'X', 'Y']]
       .forEach((r, j) => r.forEach((s, i) => text(s, c[i], y + 15 + j * 20, 13.5, i ? (j ? '#fff' : SOFT) : ['#fff', '#ffc58a', '#a9ccff', YEL][j], 'left')));
-    const n = o.note || (o.canHost ? '' : 'Para convidar pelo link, abra o jogo pelo arquivo jogar.bat.'); if (n) tag(n, cx, sa.t + 128, 14, '#fff', 640);
+    const n = o.note || (o.canHost ? '' : 'Para convidar pelo link, abra o jogo pelo arquivo jogar.bat.'); if (n) tag(n, cx, sa.t + 128, 14, '#fff', 640); langMenu();
     ctx.restore();
   }
 
@@ -307,7 +328,7 @@ const Solo = (() => {
     if (o.note) lines(o.note, 14, 310).slice(0, 2).forEach((s, i, a) => fit(s, cx, y + 63 + (i - (a.length - 1) / 2) * 17, 14, '#ffb3a6', 316)); else if (o.online) text('A corrida para nos dois aparelhos.', cx, y + 63, 14, SOFT);
     if (o.line) text(o.line, cx, y + ph - 12, 12, SOFT);
     btn('resume', x + 20, y + 84, 300, 56, 'Continuar' + key('P'), { c: '#1f6b3a', line: GREEN, z: 21 }); btn('swap', x + 20, y + 150, 300, 52, 'Trocar de raça' + key('Q'), { c: PURPLE });
-    btn('leave', x + 20, y + 218, canFull() ? 130 : 186, 48, 'Sair', { c: '#4a3f5f' }); toggles(x + 320, y + 218);
+    btn('leave', x + 20, y + 218, canFull() ? 118 : 174, 48, 'Sair', { c: '#4a3f5f' }); toggles(x + 320, y + 218); langMenu();
     ctx.restore();
   }
   function results(W, H, o = {}) {

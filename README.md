@@ -56,8 +56,8 @@ recharges sooner.
 | **Gamepad** | Triggers and left stick | <kbd>A</kbd> | <kbd>X</kbd> | <kbd>Y</kbd> |
 | **Phone** | Left thumb steers; the dog runs by itself | *Derrapar* | Paw button | *Pista* |
 
-<kbd>P</kbd> or <kbd>Esc</kbd> pauses, <kbd>M</kbd> mutes and <kbd>L</kbd> switches language. The **PT** / **EN**
-button in the main menu and the pause menu does the same.
+<kbd>P</kbd> or <kbd>Esc</kbd> pauses, <kbd>M</kbd> mutes and <kbd>L</kbd> switches language. The flag in the
+main menu and the pause menu shows the current language; click it to choose another.
 
 ### Three things that win races
 
